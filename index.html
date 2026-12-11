@@ -112,7 +112,12 @@
   .drop input{display:none}
   .chips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .chip{display:flex;align-items:center;gap:8px;background:var(--sky);border-radius:8px;padding:6px 10px;font-size:13.5px}
-  .chip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip small{flex:none;color:var(--muted)}
+  .grid>*,.chips,.chip{min-width:0}
+  .grid.sub{gap:12px}
+  .missing{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .missing a{color:var(--navy);cursor:pointer;text-decoration:underline}
   .chip button{border:0;background:none;color:var(--err);cursor:pointer;font-size:16px;line-height:1}
   .wc-note{font-size:13px;margin-top:6px;padding:6px 10px;border-radius:8px;display:none}
   .wc-note.ok{display:block;background:var(--teal-l);color:var(--teal)}
@@ -214,7 +219,7 @@
         <summary>Thể lệ tóm tắt</summary>
         <ul>
           <li>Độ dài tối đa <b id="maxWordsTxt">1.200</b> từ; viết bằng tiếng Việt.</li>
-          <li>Bài đánh máy: Times New Roman, cỡ 12, giãn dòng 1.5; nộp <b>cả file Word (.docx) và PDF</b>.</li>
+          <li>Bài đánh máy: Times New Roman, cỡ 12, giãn dòng 1.5; nộp file Word (.docx) <b>hoặc</b> PDF.</li>
           <li>Hoặc nhập nội dung trực tiếp vào ô soạn thảo trên form.</li>
           <li>Bài viết tay: viết trên mẫu giấy của Ban Tổ chức, chụp rõ hoặc quét từng trang rồi tải lên.</li>
           <li>Phù hợp chủ đề “Hạt Mầm Thì Thầm”, diễn tả đời sống đức tin Công giáo, phù hợp giáo lý và giáo huấn của Giáo hội.</li>
@@ -309,19 +314,22 @@
             <input type="text" name="title" placeholder="Tên bài viết của bạn"><div class="err-msg">Vui lòng nhập tên tác phẩm.</div></div>
           <div class="fld full" data-k="format"><label class="f">Hình thức bài <span class="req">*</span></label>
             <div class="seg">
-              <label class="choice"><input type="radio" name="format" value="typed" checked><span><b>Đánh máy</b><br><small>Nộp file Word và file PDF</small></span></label>
+              <label class="choice"><input type="radio" name="format" value="typed" checked><span><b>Đánh máy</b><br><small>Nộp file Word hoặc PDF</small></span></label>
               <label class="choice"><input type="radio" name="format" value="pasted"><span><b>Nhập nội dung trực tiếp</b><br><small>Nhập nội dung trực tiếp vào ô soạn thảo trên form.</small></span></label>
               <label class="choice"><input type="radio" name="format" value="handwritten"><span><b>Viết tay</b><br><small>Tải lên ảnh chụp hoặc bản quét từng trang</small></span></label>
             </div></div>
 
-          <div class="typed-only fld" data-k="wordFile"><label class="f">File Word (.docx) <span class="req">*</span></label>
-            <label class="drop"><input type="file" id="wordFile" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
-              <div class="big">Chọn file Word</div><div class="hint">Tối đa <span class="mb">10</span> MB</div></label>
-            <div class="chips" id="wordChips"></div><div class="wc-note" id="wcNote"></div><div class="err-msg">Vui lòng chọn file Word (.docx).</div></div>
-          <div class="typed-only fld" data-k="pdfFile"><label class="f">File PDF <span class="req">*</span></label>
-            <label class="drop"><input type="file" id="pdfFile" accept=".pdf,application/pdf">
-              <div class="big">Chọn file PDF</div><div class="hint">Trong Word: Tệp &gt; Lưu thành &gt; PDF</div></label>
-            <div class="chips" id="pdfChips"></div><div class="err-msg">Vui lòng chọn file PDF.</div></div>
+          <div class="typed-only fld full" data-k="typedFiles"><label class="f">File bài dự thi <span class="req">*</span></label>
+            <div class="hint" style="margin:-2px 0 8px">Nộp file Word <b>hoặc</b> PDF, một trong hai là đủ. Tối đa <span class="mb">10</span> MB mỗi file.</div>
+            <div class="grid sub">
+              <div><label class="drop"><input type="file" id="wordFile" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
+                <div class="big">Chọn file Word</div><div class="hint">.docx hoặc .doc</div></label>
+                <div class="chips" id="wordChips"></div><div class="wc-note" id="wcNote"></div></div>
+              <div><label class="drop"><input type="file" id="pdfFile" accept=".pdf,application/pdf">
+                <div class="big">Chọn file PDF</div><div class="hint">.pdf</div></label>
+                <div class="chips" id="pdfChips"></div></div>
+            </div>
+            <div class="err-msg">Vui lòng chọn file Word hoặc file PDF.</div></div>
 
           <div class="hand-only fld full" data-k="handFiles" style="display:none"><label class="f">Bài viết tay <span class="req">*</span></label>
             <label class="drop"><input type="file" id="handFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,image/*,application/pdf">
@@ -366,7 +374,8 @@
 
       <div class="submit-bar">
         <div class="form-error" id="formError"></div>
-        <button class="btn btn-primary" id="submitBtn" type="submit">Gửi bài dự thi</button>
+        <button class="btn btn-primary" id="submitBtn" type="submit" disabled>Gửi bài dự thi</button>
+        <div class="missing" id="missing"></div>
       </div>
     </form>
   </div>
@@ -456,9 +465,11 @@ function api(action, payload){
   const req = action === 'init'
     ? fetch(API_URL + '?action=init')
     : fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data: payload }) });
-  return req.then(r => { if (!r.ok) throw new Error('Máy chủ phản hồi lỗi (' + r.status + '). Vui lòng thử lại.'); return r.json(); })
-    .then(j => { if (!j.ok) throw new Error(j.error || 'Có lỗi khi xử lý.'); return j.result; },
-          e => { throw (e && /Máy chủ|xử lý/.test(e.message)) ? e : new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); });
+  return req.then(r => {
+      if (!r.ok) throw new Error('Máy chủ phản hồi lỗi (' + r.status + '). Vui lòng thử lại.');
+      return r.text().then(t => { try { return JSON.parse(t); } catch (e) { throw new Error('Máy chủ không trả dữ liệu đúng dạng (có thể Apps Script chưa triển khai bản mới, hoặc quyền truy cập chưa là "Bất kỳ ai").'); } });
+    }, e => { throw new Error('Không kết nối được máy chủ (' + (e && e.message || e) + '). Kiểm tra mạng, hoặc quyền truy cập Apps Script chưa là "Bất kỳ ai".'); })
+    .then(j => { if (!j.ok) throw new Error(j.error || 'Có lỗi khi xử lý.'); return j.result; });
 }
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
 const fmtN = n => Number(n).toLocaleString('vi-VN');
@@ -502,7 +513,7 @@ function tick(){
   else { st.textContent = now > close ? 'Nhận bài trễ' : 'Đang nhận bài'; st.className = 'status'; FORM_OPEN = true; box.style.display = 'none'; }
   const ms = Math.max(0, target - now);
   $('#cdD').textContent = Math.floor(ms / 864e5); $('#cdH').textContent = Math.floor(ms % 864e5 / 36e5); $('#cdM').textContent = Math.floor(ms % 36e5 / 6e4);
-  $('#submitBtn').disabled = !FORM_OPEN && !(!LIVE);   // bản xem trước vẫn bấm thử được
+  updateSubmit();
 }
 
 /* ===================== TỈNH/THÀNH - PHƯỜNG/XÃ ===================== */
@@ -571,11 +582,12 @@ Object.keys(FILES).forEach(k => {
     }
     renderChips(k);
     if (k === 'wordFile' && FILES.wordFile[0]) countDocxWords(FILES.wordFile[0]);
-    document.querySelector(`.fld[data-k=${k}]`)?.classList.remove('invalid');
+    (document.querySelector(`.fld[data-k=${k}]`) || document.querySelector('.fld[data-k=typedFiles]'))?.classList.remove('invalid'); updateSubmit();
   });
 });
 function renderChips(k){
-  $(CHIPS[k]).innerHTML = FILES[k].map((f, i) => `<div class="chip"><span>📄</span><span class="nm">${f.name}</span><small>${(f.size / 1048576).toFixed(1)} MB</small><button type="button" data-k="${k}" data-i="${i}" aria-label="Xóa">×</button></div>`).join('');
+  $(CHIPS[k]).innerHTML = FILES[k].map((f, i) => `<div class="chip"><span>📄</span><span class="nm" title="${f.name.replace(/"/g, '&quot;')}">${f.name}</span><small>${(f.size / 1048576).toFixed(1)} MB</small><button type="button" data-k="${k}" data-i="${i}" aria-label="Xóa">×</button></div>`).join('');
+  updateSubmit();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.chip button'); if (!b) return;
@@ -611,6 +623,33 @@ const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onl
 function val(n){ const el = document.querySelector(`[name=${n}]`); if (!el) return ''; if (el.type === 'radio'){ const c = document.querySelector(`[name=${n}]:checked`); return c ? c.value : ''; } return el.value.trim(); }
 function chk(n){ return document.querySelector(`[name=${n}]`).checked; }
 function bad(k){ const f = document.querySelector(`.fld[data-k=${k}]`); if (f) f.classList.add('invalid'); return f; }
+/** Các mục bắt buộc còn thiếu (chỉ xét đã nhập/chọn hay chưa; định dạng email, điện thoại kiểm tra khi bấm gửi). */
+const REQ_LABELS = { saintName: 'Tên Thánh', fullName: 'Họ và tên', email: 'Email', phone: 'Điện thoại', address: 'Địa chỉ',
+  province: 'Tỉnh/Thành phố', ward: 'Phường/Xã', parish: 'Giáo xứ - Giáo phận', role: 'Bạn là', genre: 'Thể loại', title: 'Tên tác phẩm' };
+function missingFields(){
+  const miss = Object.keys(REQ_LABELS).filter(k => !val(k)).map(k => [k, REQ_LABELS[k]]);
+  const fmt = val('format');
+  if (fmt === 'typed' && !FILES.wordFile.length && !FILES.pdfFile.length) miss.push(['typedFiles', 'File bài dự thi']);
+  if (fmt === 'pasted' && !countWords($('#content').value)) miss.push(['content', 'Nội dung bài dự thi']);
+  if (fmt === 'handwritten' && !FILES.handFiles.length) miss.push(['handFiles', 'Bài viết tay']);
+  if (!['agreeRules','agreeOriginal','agreeAge','agreePublish','agreeRadio'].every(chk)) miss.push(['agree', 'Cam kết và quyền sử dụng tác phẩm']);
+  return miss;
+}
+function updateSubmit(){
+  const btn = $('#submitBtn'), box = $('#missing'); if (!btn || !box) return;
+  const miss = missingFields();
+  const closed = LIVE && !FORM_OPEN;
+  btn.disabled = closed || miss.length > 0;
+  if (closed) box.textContent = 'Cổng nhận bài hiện đang đóng.';
+  else if (miss.length) box.innerHTML = 'Còn ' + miss.length + ' mục bắt buộc: ' + miss.map(m => `<a data-go="${m[0]}">${m[1]}</a>`).join(', ');
+  else box.textContent = '';
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a) return;
+  const f = document.querySelector(`.fld[data-k=${a.dataset.go}]`);
+  if (f){ f.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = f.querySelector('input:not([type=file]),select,textarea'); if (i) setTimeout(() => i.focus({ preventScroll: true }), 400); }
+});
+['input', 'change'].forEach(ev => document.addEventListener(ev, () => updateSubmit()));
 function validateForm(){
   $$('.fld.invalid').forEach(f => f.classList.remove('invalid'));
   const errs = [];
@@ -619,8 +658,7 @@ function validateForm(){
   if (!/^(\+?84|0)\d{9,10}$/.test(val('phone').replace(/[\s.\-]/g, ''))) errs.push(bad('phone'));
   const fmt = val('format');
   if (fmt === 'typed'){
-    if (!FILES.wordFile.length) errs.push(bad('wordFile'));
-    if (!FILES.pdfFile.length) errs.push(bad('pdfFile'));
+    if (!FILES.wordFile.length && !FILES.pdfFile.length) errs.push(bad('typedFiles'));
   } else if (fmt === 'pasted'){
     const n = updateLive();
     if (!n) errs.push(bad('content'));
@@ -648,7 +686,7 @@ $('#f').addEventListener('submit', async e => {
       agreePublish: chk('agreePublish'), agreeRadio: chk('agreeRadio'), agreeVote: chk('agreeVote'),
       source: val('source'), message: val('message')
     };
-    if (fmt === 'typed'){ data.wordFile = await toB64(FILES.wordFile[0]); data.pdfFile = await toB64(FILES.pdfFile[0]); }
+    if (fmt === 'typed'){ if (FILES.wordFile[0]) data.wordFile = await toB64(FILES.wordFile[0]); if (FILES.pdfFile[0]) data.pdfFile = await toB64(FILES.pdfFile[0]); }
     else if (fmt === 'pasted') data.content = $('#content').value;
     else data.handFiles = await Promise.all(FILES.handFiles.map(toB64));
     data.images = await Promise.all(FILES.images.map(toB64));
@@ -659,7 +697,7 @@ $('#f').addEventListener('submit', async e => {
     if (LIVE) api('submit', data).then(onOk, onErr);
     else setTimeout(() => onOk({ code: '27NKHV-042', nth: 1, maxEntries: CFG.maxEntries, submittedAt: new Date().toLocaleString('vi-VN'), emailSent: true, email: data.email,
       title: data.title, genre: data.genre, wordCount: data.wordCount, format: fmt,
-      files: (fmt === 'typed' ? ['File Word', 'File PDF'] : fmt === 'pasted' ? ['Nội dung nhập trực tiếp (đã lưu thành file Word và PDF)'] : [data.handFiles.length + ' trang bài viết tay']).concat(data.images.length ? [data.images.length + ' ảnh kèm'] : []) }), 1600);
+      files: (fmt === 'typed' ? [FILES.wordFile[0] && 'File Word', FILES.pdfFile[0] && 'File PDF'].filter(Boolean) : fmt === 'pasted' ? ['Nội dung nhập trực tiếp (đã lưu thành file Word và PDF)'] : [data.handFiles.length + ' trang bài viết tay']).concat(data.images.length ? [data.images.length + ' ảnh kèm'] : []) }), 1600);
   } catch (err) { hideOverlay(); $('#formError').textContent = 'Không đọc được file: ' + err; $('#formError').style.display = 'block'; }
 });
 function showOverlay(t, p){ $('#ovTitle').textContent = t; $('#ovBar').style.width = p + '%'; $('#overlay').style.display = 'flex'; }
@@ -698,7 +736,7 @@ renderAdmin(VN_UNITS);
 if (LIVE) api('init').then(r => { CFG = Object.assign({}, CFG, r.config); applyConfig(); })
   .catch(err => {
     const box = $('#connBox'); box.style.display = 'block';
-    box.innerHTML = '<b>Chưa kết nối được máy chủ nhận bài.</b> Vui lòng tải lại trang sau ít phút. Nếu vẫn gặp lỗi, liên hệ ' + CFG.contactEmail + '.';
+    box.innerHTML = '<b>Chưa kết nối được máy chủ nhận bài.</b> Vui lòng tải lại trang sau ít phút. Nếu vẫn gặp lỗi, liên hệ ' + CFG.contactEmail + '.<br><small style="opacity:.75">Chi tiết kỹ thuật: ' + String(err && err.message || err).replace(/</g,'&lt;') + '</small>';
     console.error('[NKHV] Lỗi khi gọi ?action=init:', err);
   });
 if (!LIVE){ const f = document.createElement('div'); f.className = 'preview-flag'; f.textContent = 'Bản xem trước - dữ liệu mẫu, chưa lưu thật'; document.body.appendChild(f); }
